@@ -53,18 +53,6 @@ namespace Hangfire.Oracle.Core.Configuration
             return _config.SchemaName ?? string.Empty;
         }
 
-        public string GetClobType()
-        {
-            return _config.UseNationalCharacterSet ? "NCLOB" : "CLOB";
-        }
-
-        public string GetVarcharType(int size)
-        {
-            return _config.UseNationalCharacterSet 
-                ? $"NVARCHAR2({size})" 
-                : $"VARCHAR2({size})";
-        }
-
         public string GetPrimarySequenceName()
         {
             return _config.Sequence?.PrimarySequenceName ?? "HF_SEQUENCE";

@@ -67,18 +67,10 @@ namespace Hangfire.Oracle.Core
         private static string GenerateInstallScript(HangfireTableNameProvider tableNameProvider)
         {
             var sb = new StringBuilder();
-            var varcharType = tableNameProvider.GetVarcharType(255);
-            var varcharType100 = tableNameProvider.GetVarcharType(100);
-            var varcharType50 = tableNameProvider.GetVarcharType(50);
-            var varcharType40 = tableNameProvider.GetVarcharType(40);
-            var varcharType36 = tableNameProvider.GetVarcharType(36);
-            var varcharType20 = tableNameProvider.GetVarcharType(20);
-            var clobType = tableNameProvider.GetClobType();
 
             var primarySequence = tableNameProvider.GetPrimarySequenceName();
             var jobIdSequence = tableNameProvider.GetJobIdSequenceName();
             var prefix = tableNameProvider.GetInstancePrefix();
-
 
             var jobTable = tableNameProvider.GetTableName("Job");
             var counterTable = tableNameProvider.GetTableName("Counter");
@@ -97,21 +89,20 @@ namespace Hangfire.Oracle.Core
             sb.AppendLine($"CREATE SEQUENCE {jobIdSequence} START WITH 1 MAXVALUE 9999999999999999999999999999 MINVALUE 1 NOCYCLE CACHE 20 NOORDER;");
             sb.AppendLine();
 
-
             sb.AppendLine($@"CREATE TABLE {jobTable} (
-                                    ID                NUMBER(10),
-                                    STATE_ID          NUMBER(10),
-                                    STATE_NAME        {varcharType20},
-                                    INVOCATION_DATA   {clobType},
-                                    ARGUMENTS         {clobType},
-                                    CREATED_AT        TIMESTAMP(4),
-                                    EXPIRE_AT         TIMESTAMP(4)
-                                    )
-                                    LOB (INVOCATION_DATA) STORE AS BASICFILE
-                                       (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
-                                    LOB (ARGUMENTS) STORE AS BASICFILE
-                                       (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
-                                    LOGGING NOCOMPRESS NOCACHE NOPARALLEL MONITORING;");
+                                        ID                NUMBER(10),
+                                        STATE_ID          NUMBER(10),
+                                        STATE_NAME        NVARCHAR2(20),
+                                        INVOCATION_DATA   NCLOB,
+                                        ARGUMENTS         NCLOB,
+                                        CREATED_AT        TIMESTAMP(4),
+                                        EXPIRE_AT         TIMESTAMP(4)
+                                        )
+                                        LOB (INVOCATION_DATA) STORE AS BASICFILE
+                                           (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
+                                        LOB (ARGUMENTS) STORE AS BASICFILE
+                                           (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
+                                        LOGGING NOCOMPRESS NOCACHE NOPARALLEL MONITORING;");
             sb.AppendLine();
 
             sb.AppendLine($@"ALTER TABLE {jobTable} ADD (
@@ -120,10 +111,9 @@ namespace Hangfire.Oracle.Core
                               ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Counter Table
             sb.AppendLine($@"CREATE TABLE {counterTable} (
                                 ID          NUMBER(10),
-                                KEY         {varcharType},
+                                KEY         NVARCHAR2(255),
                                 VALUE       NUMBER(10),
                                 EXPIRE_AT   TIMESTAMP(4)
                                 )
@@ -136,10 +126,9 @@ namespace Hangfire.Oracle.Core
                               ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Aggregated Counter Table
             sb.AppendLine($@"CREATE TABLE {aggregatedCounterTable} (
                                 ID          NUMBER(10),
-                                KEY         {varcharType},
+                                KEY         NVARCHAR2(255),
                                 VALUE       NUMBER(10),
                                 EXPIRE_AT   TIMESTAMP(4)
                                 )
@@ -155,20 +144,18 @@ namespace Hangfire.Oracle.Core
                               ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Distributed Lock Table
             sb.AppendLine($@"CREATE TABLE {distributedLockTable} (
-                                ""RESOURCE"" {varcharType100},
+                                ""RESOURCE"" NVARCHAR2(100),
                                 CREATED_AT TIMESTAMP(4))
                                 LOGGING NOCOMPRESS NOCACHE NOPARALLEL MONITORING;");
             sb.AppendLine();
 
-            // Hash Table
             sb.AppendLine($@"CREATE TABLE {hashTable} (
                                 ID          NUMBER(10),
-                                KEY         {varcharType},
-                                VALUE       {clobType},
+                                KEY         NVARCHAR2(255),
+                                VALUE       NCLOB,
                                 EXPIRE_AT   TIMESTAMP(4),
-                                FIELD       {varcharType40}
+                                FIELD       NVARCHAR2(40)
                                 )
                                 LOB (VALUE) STORE AS BASICFILE
                                    (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
@@ -184,11 +171,10 @@ namespace Hangfire.Oracle.Core
                                   ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Job Parameter Table
             sb.AppendLine($@"CREATE TABLE {jobParameterTable} (
                                 ID       NUMBER(10),
-                                NAME     {varcharType40},
-                                VALUE    {clobType},
+                                NAME     NVARCHAR2(40),
+                                VALUE    NCLOB,
                                 JOB_ID   NUMBER(10)
                                 )
                                 LOB (VALUE) STORE AS BASICFILE
@@ -208,13 +194,12 @@ namespace Hangfire.Oracle.Core
                                   ON DELETE CASCADE ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Job Queue Table
             sb.AppendLine($@"CREATE TABLE {jobQueueTable} (
                                 ID            NUMBER(10),
                                 JOB_ID        NUMBER(10),
-                                QUEUE         {varcharType50},
+                                QUEUE         NVARCHAR2(50),
                                 FETCHED_AT    TIMESTAMP(4),
-                                FETCH_TOKEN   {varcharType36})
+                                FETCH_TOKEN   NVARCHAR2(36))
                                 LOGGING NOCOMPRESS NOCACHE NOPARALLEL MONITORING;");
             sb.AppendLine();
 
@@ -230,14 +215,13 @@ namespace Hangfire.Oracle.Core
                               ON DELETE CASCADE ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Job State Table
             sb.AppendLine($@"CREATE TABLE {jobStateTable} (
                                 ID           NUMBER(10),
                                 JOB_ID       NUMBER(10),
-                                NAME         {varcharType20},
-                                REASON       {varcharType100},
+                                NAME         NVARCHAR2(20),
+                                REASON       NVARCHAR2(100),
                                 CREATED_AT   TIMESTAMP(4),
-                                DATA         {clobType})
+                                DATA         NCLOB)
                                 LOB (DATA) STORE AS BASICFILE
                                    (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
                                 LOGGING NOCOMPRESS NOCACHE NOPARALLEL MONITORING;");
@@ -255,10 +239,9 @@ namespace Hangfire.Oracle.Core
                               ON DELETE CASCADE ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Server Table
             sb.AppendLine($@"CREATE TABLE {serverTable} (
-                                ID {varcharType100},
-                                DATA {clobType},
+                                ID NVARCHAR2(100),
+                                DATA NCLOB,
                                 LAST_HEART_BEAT TIMESTAMP(4))
                                 LOB (DATA) STORE AS BASICFILE
                                    (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)
@@ -271,11 +254,10 @@ namespace Hangfire.Oracle.Core
                                   ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // Set Table
             sb.AppendLine($@"CREATE TABLE {setTable} (
                             ID          NUMBER(10),
-                            KEY         {varcharType},
-                            VALUE       {varcharType},
+                            KEY         NVARCHAR2(255),
+                            VALUE       NVARCHAR2(255),
                             SCORE       FLOAT(126),
                             EXPIRE_AT   TIMESTAMP(4))
                             LOGGING NOCOMPRESS NOCACHE NOPARALLEL MONITORING;");
@@ -290,11 +272,10 @@ namespace Hangfire.Oracle.Core
                               ENABLE VALIDATE);");
             sb.AppendLine();
 
-            // List Table
             sb.AppendLine($@"CREATE TABLE {listTable} (
                                 ID          NUMBER(10),
-                                KEY         {varcharType},
-                                VALUE       {clobType},
+                                KEY         NVARCHAR2(255),
+                                VALUE       NCLOB,
                                 EXPIRE_AT   TIMESTAMP(4))
                                 LOB (VALUE) STORE AS BASICFILE
                                    (ENABLE STORAGE IN ROW CHUNK 8192 RETENTION NOCACHE LOGGING)

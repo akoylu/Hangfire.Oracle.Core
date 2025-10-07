@@ -25,7 +25,6 @@ namespace Hangfire.Oracle.Core
         }
 
         private string T(string logicalName) => _storage.TableNameProvider.GetTableName(logicalName);
-        private string GetClobType() => _storage.TableNameProvider.GetClobType();
         private string GetPrimarySequence() => _storage.TableNameProvider.GetPrimarySequenceName();
         private string GetJobIdSequence() => _storage.TableNameProvider.GetJobIdSequenceName();
 
@@ -68,8 +67,8 @@ namespace Hangfire.Oracle.Core
                     CREATED_AT = createdAt,
                     EXPIRE_AT = createdAt.Add(expireIn)
                 });
-                oracleDynamicParameters.Add("INVOCATION_DATA", SerializationHelper.Serialize(invocationData, SerializationOption.User), GetClobType() == "NCLOB" ? OracleMappingType.NClob : OracleMappingType.Clob, ParameterDirection.Input);
-                oracleDynamicParameters.Add("ARGUMENTS", arguments.Arguments, GetClobType() == "NCLOB" ? OracleMappingType.NClob : OracleMappingType.Clob, ParameterDirection.Input);
+                oracleDynamicParameters.Add("INVOCATION_DATA", SerializationHelper.Serialize(invocationData, SerializationOption.User), OracleMappingType.NClob, ParameterDirection.Input);
+                oracleDynamicParameters.Add("ARGUMENTS", arguments.Arguments, OracleMappingType.NClob , ParameterDirection.Input);
 
                 connection.Execute(
                     $@"INSERT INTO {T("Job")} (ID, INVOCATION_DATA, ARGUMENTS, CREATED_AT, EXPIRE_AT) 
@@ -88,7 +87,7 @@ namespace Hangfire.Oracle.Core
                             JOB_ID = jobId,
                             NAME = parameter.Key
                         });
-                        dynamicParameters.Add("VALUE", parameter.Value, GetClobType() == "NCLOB" ? OracleMappingType.NClob : OracleMappingType.Clob, ParameterDirection.Input);
+                        dynamicParameters.Add("VALUE", parameter.Value,OracleMappingType.NClob, ParameterDirection.Input);
 
                         parameterArray[parameterIndex++] = dynamicParameters;
                     }
@@ -138,7 +137,7 @@ namespace Hangfire.Oracle.Core
             {
                 var oracleDynamicParameters = new OracleDynamicParameters();
                 oracleDynamicParameters.AddDynamicParams(new { JOB_ID = id, NAME = name });
-                oracleDynamicParameters.Add("VALUE", value, GetClobType() == "NCLOB" ? OracleMappingType.NClob : OracleMappingType.Clob, ParameterDirection.Input);
+                oracleDynamicParameters.Add("VALUE", value,OracleMappingType.NClob, ParameterDirection.Input);
                 connection.Execute(
                     $@"MERGE INTO {T("JobParameter")} JP
                        USING (SELECT 1 FROM DUAL) SRC
@@ -580,7 +579,7 @@ namespace Hangfire.Oracle.Core
                 {
                     var oracleDynamicParameters = new OracleDynamicParameters();
                     oracleDynamicParameters.AddDynamicParams(new { KEY = key, FIELD = keyValuePair.Key });
-                    oracleDynamicParameters.Add("VALUE", keyValuePair.Value, GetClobType() == "NCLOB" ? OracleMappingType.NClob : OracleMappingType.Clob, ParameterDirection.Input);
+                    oracleDynamicParameters.Add("VALUE", keyValuePair.Value, OracleMappingType.NClob, ParameterDirection.Input);
 
                     connection.Execute(
                         $@"MERGE INTO {T("Hash")} H

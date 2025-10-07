@@ -25,7 +25,6 @@ namespace Hangfire.Oracle.Core
         }
 
         private string T(string logicalName) => _storage.TableNameProvider.GetTableName(logicalName);
-        private OracleMappingType GetClobMappingType() => _storage.TableNameProvider.GetClobType() == "NCLOB" ? OracleMappingType.NClob : OracleMappingType.Clob;
         private string GetPrimarySequence() => _storage.TableNameProvider.GetPrimarySequenceName();
 
         public override void ExpireJob(string jobId, TimeSpan expireIn)
@@ -68,7 +67,7 @@ namespace Hangfire.Oracle.Core
                 CREATED_AT = DateTime.UtcNow,
                 ID = jobId
             });
-            oracleDynamicParameters.Add("DATA", SerializationHelper.Serialize(state.SerializeData(), SerializationOption.User), GetClobMappingType(), ParameterDirection.Input);
+            oracleDynamicParameters.Add("DATA", SerializationHelper.Serialize(state.SerializeData(), SerializationOption.User), OracleMappingType.NClob, ParameterDirection.Input);
 
             QueueCommand(x => x.Execute(
                 $@"BEGIN
@@ -94,7 +93,7 @@ namespace Hangfire.Oracle.Core
                 REASON = state.Reason,
                 CREATED_AT = DateTime.UtcNow
             });
-            oracleDynamicParameters.Add("DATA", SerializationHelper.Serialize(state.SerializeData(), SerializationOption.User), GetClobMappingType(), ParameterDirection.Input);
+            oracleDynamicParameters.Add("DATA", SerializationHelper.Serialize(state.SerializeData(), SerializationOption.User), OracleMappingType.NClob, ParameterDirection.Input);
 
             QueueCommand(x => x.Execute(
                 $@"INSERT INTO {T("JobState")} (ID, JOB_ID, NAME, REASON, CREATED_AT, DATA) 
@@ -226,7 +225,7 @@ namespace Hangfire.Oracle.Core
 
             var oracleDynamicParameters = new OracleDynamicParameters();
             oracleDynamicParameters.Add("KEY", key);
-            oracleDynamicParameters.Add("VALUE", value, GetClobMappingType(), ParameterDirection.Input);
+            oracleDynamicParameters.Add("VALUE", value, OracleMappingType.NClob, ParameterDirection.Input);
 
             QueueCommand(x => x.Execute(
                 $"INSERT INTO {T("List")} (ID, KEY, VALUE) VALUES ({GetPrimarySequence()}.NEXTVAL, :KEY, :VALUE)", 

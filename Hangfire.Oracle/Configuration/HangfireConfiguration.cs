@@ -6,7 +6,6 @@ namespace Hangfire.Oracle.Core.Configuration
     {
         public string SchemaName { get; set; } = string.Empty;
         public string InstanceName { get; set; } = string.Empty;
-        public bool UseNationalCharacterSet { get; set; } = true;
         public SequenceConfiguration Sequence { get; set; } = new SequenceConfiguration();
         public Dictionary<string, string> Tables { get; set; } = new Dictionary<string, string>();
     }

@@ -1,7 +1,6 @@
 {
-  "SchemaName": "ESTCAD_FINAL",
+  "SchemaName": "AHA",
   "InstanceName": "AHA",
-  "UseNationalCharacterSet": false,
   "Sequence": {
     "PrimarySequenceName": "AHA_SEQUENCE",
     "JobIdSequenceName": "AHA_JOB_ID_SEQ"
